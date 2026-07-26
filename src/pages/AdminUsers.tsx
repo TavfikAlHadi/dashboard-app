@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
 import { Tag } from '../components/Tag';
 import { useAuth, type Role } from '../lib/auth';
+import { supabase } from '../lib/supabase';
 
 type Status = 'Active' | 'Pending' | 'Deactivated';
 
 interface UserRow {
+  id: string;
   email: string;
   role: Role;
   status: Status;
@@ -18,33 +20,72 @@ const STATUS_TONE: Record<Status, 'teal' | 'gold' | 'grey'> = {
   Deactivated: 'grey',
 };
 
-const INITIAL_USERS: UserRow[] = [
-  { email: 'jordan.reyes@company.io', role: 'admin', status: 'Active' },
-  { email: 'm.oliveira@company.io', role: 'user', status: 'Active' },
-  { email: 'k.nakamura@company.io', role: 'viewer', status: 'Active' },
-  { email: 'r.singh@company.io', role: 'user', status: 'Pending' },
-  { email: 's.chen@company.io', role: 'viewer', status: 'Deactivated' },
-];
+const ROLES: Role[] = ['admin', 'user', 'viewer'];
+
+async function callAdminUsers(body: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('admin-users', { body });
+  if (error) throw new Error(error.message);
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
 
 export function AdminUsers() {
   const { session } = useAuth();
-  const [users, setUsers] = useState<UserRow[]>(INITIAL_USERS);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<Role>('user');
   const [deactivateTarget, setDeactivateTarget] = useState<string | null>(null);
+  const [editingRoleFor, setEditingRoleFor] = useState<string | null>(null);
 
-  const addUser = () => {
-    if (!newEmail.trim()) return;
-    setUsers((prev) => [...prev, { email: newEmail.trim(), role: newRole, status: 'Pending' }]);
-    setNewEmail('');
-    setNewRole('user');
-    setShowAddModal(false);
+  const refresh = () => {
+    setLoading(true);
+    callAdminUsers({ action: 'list' })
+      .then((data) => setUsers(data.users))
+      .catch((e) => setActionError(e.message))
+      .finally(() => setLoading(false));
   };
 
-  const confirmDeactivate = () => {
-    setUsers((prev) => prev.map((u) => (u.email === deactivateTarget ? { ...u, status: 'Deactivated' } : u)));
+  useEffect(refresh, []);
+
+  const addUser = async () => {
+    if (!newEmail.trim()) return;
+    setActionError(null);
+    try {
+      await callAdminUsers({ action: 'invite', email: newEmail.trim(), role: newRole });
+      setNewEmail('');
+      setNewRole('user');
+      setShowAddModal(false);
+      refresh();
+    } catch (e) {
+      setActionError((e as Error).message);
+    }
+  };
+
+  const setRole = async (userId: string, role: Role) => {
+    setActionError(null);
+    setEditingRoleFor(null);
+    try {
+      await callAdminUsers({ action: 'setRole', userId, role });
+      refresh();
+    } catch (e) {
+      setActionError((e as Error).message);
+    }
+  };
+
+  const confirmDeactivate = async () => {
+    const target = users.find((u) => u.email === deactivateTarget);
     setDeactivateTarget(null);
+    if (!target) return;
+    setActionError(null);
+    try {
+      await callAdminUsers({ action: 'deactivate', userId: target.id });
+      refresh();
+    } catch (e) {
+      setActionError((e as Error).message);
+    }
   };
 
   const target = users.find((u) => u.email === deactivateTarget);
@@ -58,6 +99,11 @@ export function AdminUsers() {
             Add user
           </Button>
         </div>
+        {actionError && (
+          <div style={{ marginBottom: 16, padding: '10px 14px', background: '#FDECEC', border: '1px solid var(--tab-red)', borderRadius: 'var(--radius-sm)', font: '500 13px var(--font-primary)', color: 'var(--tab-red)' }}>
+            {actionError}
+          </div>
+        )}
         <div style={{ background: '#fff', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
           <div
             style={{
@@ -75,11 +121,12 @@ export function AdminUsers() {
             <div>Status</div>
             <div>Actions</div>
           </div>
-          {users.map((u) => {
+          {loading && <div style={{ padding: 20, font: '400 13px var(--font-primary)', color: 'var(--text-secondary)' }}>Loading…</div>}
+          {!loading && users.map((u) => {
             const isSelf = u.email === session?.email;
             return (
               <div
-                key={u.email}
+                key={u.id}
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '2.2fr 1fr 1fr 1.4fr',
@@ -95,18 +142,39 @@ export function AdminUsers() {
                   {u.email}
                   {isSelf && <span style={{ marginLeft: 6, color: 'var(--text-secondary)' }}>(you)</span>}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {u.role} <span style={{ color: 'var(--text-secondary)' }}>▾</span>
+                <div>
+                  {editingRoleFor === u.id ? (
+                    <select
+                      autoFocus
+                      defaultValue={u.role}
+                      onBlur={() => setEditingRoleFor(null)}
+                      onChange={(e) => setRole(u.id, e.target.value as Role)}
+                      style={{ font: '400 13px var(--font-primary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', padding: '4px 6px' }}
+                    >
+                      {ROLES.map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span>{u.role}</span>
+                  )}
                 </div>
                 <div>
                   <Tag tone={STATUS_TONE[u.status]}>{u.status}</Tag>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <div style={{ display: 'flex', gap: 14 }}>
-                    <a href="#" style={{ font: '500 12px var(--font-primary)', textDecoration: 'none' }}>
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setEditingRoleFor(u.id);
+                      }}
+                      style={{ font: '500 12px var(--font-primary)', textDecoration: 'none' }}
+                    >
                       Edit role
                     </a>
-                    {isSelf ? (
+                    {isSelf || u.status === 'Deactivated' ? (
                       <span style={{ font: '500 12px var(--font-primary)', color: 'var(--text-secondary)', opacity: 0.5 }}>Deactivate</span>
                     ) : (
                       <a
@@ -155,7 +223,7 @@ export function AdminUsers() {
             />
             <label style={{ display: 'block', font: '600 12px var(--font-primary)', color: 'var(--text-primary)', marginBottom: 8 }}>Role</label>
             <div style={{ display: 'flex', gap: 8, marginBottom: 26 }}>
-              {(['admin', 'user', 'viewer'] as Role[]).map((r) => (
+              {ROLES.map((r) => (
                 <div
                   key={r}
                   onClick={() => setNewRole(r)}
