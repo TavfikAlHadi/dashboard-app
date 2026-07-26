@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppShell } from '../components/AppShell';
 import { LatencyChart } from '../components/LatencyChart';
-import { stats, services } from '../lib/mockMetrics';
+import { services } from '../lib/mockMetrics';
+import { useMetrics } from '../lib/metrics';
 import { useAuth } from '../lib/auth';
 
 type ConnectionState = 'live' | 'stale' | 'reconnecting';
@@ -11,6 +12,7 @@ export function Dashboard() {
   const [service, setService] = useState(services[0]);
   const [connection, setConnection] = useState<ConnectionState>('live');
   const [secondsAgo, setSecondsAgo] = useState(4);
+  const { points, stats } = useMetrics(service);
 
   useEffect(() => {
     const id = setInterval(() => setSecondsAgo((s) => s + 1), 1000);
@@ -116,7 +118,7 @@ export function Dashboard() {
             </div>
           ))}
         </div>
-        <LatencyChart dim={connection === 'reconnecting'} />
+        <LatencyChart points={points} dim={connection === 'reconnecting'} />
       </div>
     </AppShell>
   );

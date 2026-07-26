@@ -7,6 +7,7 @@ import { ResetPassword } from './pages/ResetPassword';
 import { Dashboard } from './pages/Dashboard';
 import { Settings } from './pages/Settings';
 import { AdminUsers } from './pages/AdminUsers';
+import { MetricsUpload } from './pages/MetricsUpload';
 import { AdminThresholds } from './pages/AdminThresholds';
 import { AccessDenied } from './pages/AccessDenied';
 
@@ -36,6 +37,14 @@ function AppRoutes() {
         element={
           <RoleGuard roles={['admin', 'user']}>
             <Settings />
+          </RoleGuard>
+        }
+      />
+      <Route
+        path="/metrics-upload"
+        element={
+          <RoleGuard roles={['admin', 'user']}>
+            <MetricsUpload />
           </RoleGuard>
         }
       />

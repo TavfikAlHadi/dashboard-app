@@ -1,7 +1,12 @@
-import { legend, p50Points, p95Points, p99Points } from '../lib/mockMetrics';
+import { legend } from '../lib/mockMetrics';
 import { useAuth } from '../lib/auth';
 
-export function LatencyChart({ dim = false }: { dim?: boolean }) {
+interface LatencyChartProps {
+  points: { p50: string; p95: string; p99: string };
+  dim?: boolean;
+}
+
+export function LatencyChart({ points, dim = false }: LatencyChartProps) {
   const { session } = useAuth();
   const showLegend = session?.role !== 'viewer';
 
@@ -28,11 +33,17 @@ export function LatencyChart({ dim = false }: { dim?: boolean }) {
           </div>
         )}
       </div>
-      <svg viewBox="0 0 600 200" style={{ width: '100%', height: 260, display: 'block' }}>
-        <polyline points={p50Points} fill="none" stroke="var(--tab-navy)" strokeWidth={2} />
-        <polyline points={p95Points} fill="none" stroke="var(--accent-data)" strokeWidth={2} />
-        <polyline points={p99Points} fill="none" stroke="var(--accent-innovation)" strokeWidth={2} />
-      </svg>
+      {points.p50 ? (
+        <svg viewBox="0 0 600 200" style={{ width: '100%', height: 260, display: 'block' }}>
+          <polyline points={points.p50} fill="none" stroke="var(--tab-navy)" strokeWidth={2} />
+          <polyline points={points.p95} fill="none" stroke="var(--accent-data)" strokeWidth={2} />
+          <polyline points={points.p99} fill="none" stroke="var(--accent-innovation)" strokeWidth={2} />
+        </svg>
+      ) : (
+        <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', font: '500 13px var(--font-primary)', color: 'var(--text-secondary)' }}>
+          No metrics uploaded yet for this service.
+        </div>
+      )}
     </div>
   );
 }

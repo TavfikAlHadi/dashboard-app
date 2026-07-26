@@ -62,6 +62,7 @@ export function useAuth() {
 export const NAV_ITEMS: { label: string; path: string; roles: Role[] }[] = [
   { label: 'Dashboard', path: '/dashboard', roles: ['admin', 'user', 'viewer'] },
   { label: 'Settings', path: '/settings', roles: ['admin', 'user'] },
+  { label: 'Upload Metrics', path: '/metrics-upload', roles: ['admin', 'user'] },
   { label: 'Admin — Users', path: '/admin/users', roles: ['admin'] },
   { label: 'Admin — Thresholds', path: '/admin/thresholds', roles: ['admin'] },
 ];
