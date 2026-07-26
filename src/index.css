@@ -1,0 +1,25 @@
+@import './styles/tokens/colors.css';
+@import './styles/tokens/typography.css';
+@import './styles/tokens/spacing.css';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #E9EAED;
+  font-family: var(--font-primary);
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--tab-navy);
+}
+a:hover {
+  color: var(--accent-data);
+}
+
+#root {
+  min-height: 100vh;
+}

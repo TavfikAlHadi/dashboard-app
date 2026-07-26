@@ -1,0 +1,25 @@
+/* TAB Typography Tokens.
+   Primary: Public Sans (headlines, events, awards, social, body).
+   Display/data: Rockwell — NOT a Google Font / not supplied as a file.
+   Substituted with Roboto Slab (nearest free geometric-slab match, similar
+   proportions and weight range). Flagged to brand owner in readme.md —
+   replace with licensed Rockwell font files when available.
+   Editorial: Merriweather (quotes, thought leadership, feature articles). */
+
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Roboto+Slab:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --font-primary: 'Public Sans', -apple-system, sans-serif;   /* Headlines, events, awards, social, UI */
+  --font-display: 'Roboto Slab', Rockwell, serif;             /* Data-driven / data-file graphics — substitute, see readme */
+  --font-editorial: 'Merriweather', Georgia, serif;           /* Quotes, thought leadership, feature articles */
+
+  /* Scale — executive-scale type, generous for readability at distance (decks, banners) */
+  --text-h1: 700 56px/1.1 var(--font-primary);
+  --text-h2: 600 36px/1.2 var(--font-primary);
+  --text-h3: 600 24px/1.35 var(--font-primary);
+  --text-body: 400 18px/1.6 var(--font-primary);
+  --text-body-editorial: 400 19px/1.7 var(--font-editorial);
+  --text-caption: 500 14px/1.4 var(--font-primary);
+  --text-data-display: 600 48px/1.1 var(--font-display);
+  --text-quote: 700 34px/1.3 var(--font-primary);
+}

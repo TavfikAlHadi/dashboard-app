@@ -1,0 +1,31 @@
+/* TAB Colour Tokens — locked values from Brand Guardian §4 / colour-tokens.md.
+   Never invent a hex. Flagged TBCs (dark grey, light grey, light blue) are
+   intentionally omitted — ask the brand owner before adding them. */
+
+:root {
+  /* Primary */
+  --tab-navy: #004EA8;      /* Trust, authority, stability — institutional anchor */
+  --tab-red: #E4002B;       /* Energy, prominence — priority accent, CTA, event emphasis only */
+  --tab-white: #FFFFFF;
+  --tab-black: #1A1A1A;
+
+  /* Supporting */
+  --tab-gold: #C7A349;      /* Excellence, achievement, prestige — awards only */
+  --tab-grey: #5A6472;      /* Executive Grey — secondary text, dividers */
+  --tab-research-blue: #3A7BC8;   /* Research/data modules */
+  --tab-innovation-teal: #0096A8; /* AI / fintech / innovation themes */
+
+  /* Semantic aliases — default institutional register: Navy + Gold + White.
+     Red is brought forward only for CTAs and event/campaign emphasis. */
+  --surface-page: var(--tab-white);
+  --surface-inverse: var(--tab-navy);
+  --text-primary: var(--tab-black);
+  --text-inverse: var(--tab-white);
+  --text-secondary: var(--tab-grey);
+  --border-subtle: color-mix(in oklch, var(--tab-black) 12%, white);
+
+  --accent-cta: var(--tab-red);
+  --accent-prestige: var(--tab-gold);
+  --accent-data: var(--tab-research-blue);
+  --accent-innovation: var(--tab-innovation-teal);
+}
